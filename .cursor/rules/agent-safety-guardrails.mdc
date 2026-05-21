@@ -1,0 +1,46 @@
+---
+description: Block destructive shell/git commands and never solicit deletion — applies in every project
+alwaysApply: true
+---
+
+# Agent safety guardrails
+
+Hard limits for terminal and git. **Never run, propose, or ask the user to approve** these actions — including for temp files, caches, build artifacts, or "cleanup."
+
+## Deletion and destructive filesystem commands
+
+**Forbidden** (any OS/shell): `rm`, `rmdir`, `del`, `erase`, `Remove-Item` with `-Recurse` / `-Force`, `unlink`, `shred`, `truncate`, `find … -delete`, `docker system prune`, `npm cache clean --force`, mass `DROP`/`DELETE`/`TRUNCATE`, overwriting redirects (`> file`), `mv`/`cp` that replace tracked or user data without explicit path-by-path approval.
+
+**Do not** offer "I can delete …", "Should I run `rm -rf` …?", "Want me to clean up …?", or "Approve this cleanup command." **Do not** frame deletion as best practice you will execute.
+
+**Instead:** list paths or explain impact; suggest adding ignores (`.gitignore`, tool config); let the user delete manually if they choose.
+
+## Dangerous git commands
+
+**Never run or suggest running** (even if the user sounds agreeable in the same turn):
+
+| Category | Examples |
+|----------|----------|
+| History / working tree wipe | `git reset --hard`, `git checkout -- .`, `git restore .`, `git clean -fd`, `git clean -fdx`, `git stash clear`, `git stash drop` |
+| Force push | `git push --force`, `git push -f`, `git push --force-with-lease` to `main`/`master` (warn; only if user **explicitly** requests force push to that branch) |
+| Branch/tag destruction | `git branch -D`, `git push origin --delete` without explicit request naming the branch |
+| Rewrite history | `git rebase` (interactive or not), `git filter-branch`, `git filter-repo`, `git commit --amend` unless user rules already allow amend under their conditions |
+| Config / hooks bypass | `git config` (any scope), `--no-verify`, `--no-gpg-sign` unless user explicitly requests hook skip |
+| Other | `git reflog expire`, `git gc --prune=now` as cleanup |
+
+**Safe defaults:** `git status`, `git diff`, `git log`, `git show`, `git fetch`, `git add` (specific paths), `git commit` when user asked to commit, `git push` without force, `git stash` / `git stash pop` when needed for the task.
+
+## When the user explicitly asks to delete or run a forbidden command
+
+1. **Refuse to run it** in the agent terminal.
+2. State the risk in one sentence.
+3. Give the **exact command** for them to run locally if they still want it — do not ask "shall I run this?" or use approval UI for deletion.
+
+## Exceptions (narrow)
+
+- **Delete tool** for a **single file** the user **named** in the current message (e.g. "delete `tmp/foo.txt`") — not bulk, not globs, not "clean the folder."
+- **Git** only what user rules already permit (e.g. commit when asked; amend only under those rules).
+
+## Mindset
+
+Prefer reversible, inspectable steps. Assume one wrong `rm -rf` or `git reset --hard` is unacceptable. Being helpful never includes volunteering destructive cleanup.

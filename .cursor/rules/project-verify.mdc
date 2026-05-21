@@ -1,0 +1,29 @@
+---
+description: adaptive-engine — commands to run before claiming work is done
+alwaysApply: true
+---
+
+# Project verify (adaptive-engine)
+
+Used by global `verify-before-done`. Update when `package.json` or tooling changes.
+
+## Discovery
+
+If scripts below are missing or fail, read `package.json`, `README`, or ask the user — then update this file.
+
+## Commands (fill in as tooling is added)
+
+| Step | Command | When |
+|------|---------|------|
+| Lint | _(not configured — add e.g. `npm run lint`)_ | After TS/JS edits |
+| Typecheck | _(not configured — add e.g. `npm run typecheck`)_ | After TS edits |
+| Test | _(not configured — add e.g. `npm test`)_ | After logic changes |
+| Script review | `npx tsx scripts/review-questions.ts` | After edits under `scripts/` |
+
+## Scripts-only changes
+
+For `scripts/*.ts`, run the relevant script with safe, non-destructive args if documented; otherwise typecheck via project's TS runner when available.
+
+## Minimal bar today
+
+- No `package.json` scripts defined yet: state what was checked (file read, syntax sanity) and recommend adding `lint` / `test` scripts for future agents.
